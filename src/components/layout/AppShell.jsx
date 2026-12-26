@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, RotateCcw, LogOut, Sparkles } from 'lucide-react';
+import { Menu, X, LogOut, Sparkles } from 'lucide-react';
 import { NAV_ITEMS } from '../../data/dummyData';
 import { useProject } from '../../context/ProjectContext';
 import PrototypeFooter from './PrototypeFooter';
@@ -12,7 +12,6 @@ export default function AppShell({ children }) {
     mobileMenuOpen,
     setMobileMenuOpen,
     projectSubmitted,
-    resetDemo,
     showToast,
   } = useProject();
 
@@ -82,18 +81,8 @@ export default function AppShell({ children }) {
         </nav>
       </div>
 
-      {/* Subtle utility controls for live FYP demo presentation */}
+      {/* Bottom sidebar utility controls */}
       <div className="pt-4 mt-4 border-t border-white/8 space-y-1">
-        {projectSubmitted && (
-          <button
-            type="button"
-            onClick={resetDemo}
-            className="w-full flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs text-slate-400 hover:text-cyan-300 hover:bg-white/[0.05] transition-colors cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset demo state</span>
-          </button>
-        )}
         <button
           type="button"
           onClick={() => navigateTo('landing')}
