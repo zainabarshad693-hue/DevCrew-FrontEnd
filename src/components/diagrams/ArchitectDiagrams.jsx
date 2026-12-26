@@ -115,7 +115,7 @@ export function SystemArchitectureDiagram() {
   const tiers = [
     {
       title: 'Presentation Layer',
-      tech: 'React Client',
+      tech: 'React',
       desc: 'Responsive student & librarian web interface for catalogue search and loan actions',
       icon: Globe,
       border: 'border-cyan-300',
