@@ -235,3 +235,8 @@
   min-height: 48px !important;
 }
 
+/* Never allow AOS pre-animation styles to block pointer clicks during SPA route swaps */
+[data-aos] {
+  pointer-events: auto !important;
+}
+

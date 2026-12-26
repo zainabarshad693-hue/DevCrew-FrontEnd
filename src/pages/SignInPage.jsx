@@ -48,8 +48,6 @@ export default function SignInPage() {
       {/* Centered Login Card */}
       <div className="flex-1 flex items-center justify-center px-4 py-10 relative z-10">
         <motion.div
-          data-aos="zoom-in"
-          data-aos-duration="550"
           initial={{ opacity: 0, y: 22, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}

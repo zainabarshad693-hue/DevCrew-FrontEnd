@@ -3,7 +3,7 @@ import AOS from 'aos';
 import 'aos/dist/aos.css';
 import { ToastContainer, Slide } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { MotionConfig, AnimatePresence, motion } from 'framer-motion';
+import { MotionConfig, motion } from 'framer-motion';
 import { ProjectProvider, useProject } from './context/ProjectContext';
 import AppShell from './components/layout/AppShell';
 import DocumentPreviewModal from './components/common/DocumentPreviewModal';
@@ -23,23 +23,36 @@ import TechStackPage from './pages/TechStackPage';
 function DevCrewRouter() {
   const { currentView } = useProject();
 
-  // Initialize AOS once and refresh whenever navigating between screens
+  // Initialize AOS once with reliable reveal settings
   useEffect(() => {
     AOS.init({
-      duration: 620,
+      duration: 560,
       easing: 'ease-out-cubic',
-      once: false,
+      once: true,
       mirror: false,
-      offset: 20,
+      offset: 12,
     });
   }, []);
 
+  // Because route swaps mount immediately (no mode="wait" exit delay),
+  // refresh AOS right after React commits the new screen DOM
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
-    const t = setTimeout(() => {
+    let raf2;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        AOS.refreshHard();
+      });
+    });
+    const fallbackTimer = setTimeout(() => {
       AOS.refreshHard();
-    }, 60);
-    return () => clearTimeout(t);
+    }, 180);
+
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+      clearTimeout(fallbackTimer);
+    };
   }, [currentView]);
 
   if (currentView === 'landing') {
@@ -48,8 +61,7 @@ function DevCrewRouter() {
         key="landing"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0, scale: 0.99 }}
-        transition={{ duration: 0.32 }}
+        transition={{ duration: 0.28 }}
       >
         <LandingPage />
       </motion.div>
@@ -62,8 +74,7 @@ function DevCrewRouter() {
         key="signin"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: 0.28 }}
+        transition={{ duration: 0.25 }}
       >
         <SignInPage />
       </motion.div>
@@ -95,26 +106,14 @@ function DevCrewRouter() {
     }
   };
 
-  return (
-    <motion.div
-      key="workspace"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
-    >
-      <AppShell>{renderWorkspaceView()}</AppShell>
-    </motion.div>
-  );
+  return <AppShell>{renderWorkspaceView()}</AppShell>;
 }
 
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <ProjectProvider>
-        <AnimatePresence mode="wait">
-          <DevCrewRouter />
-        </AnimatePresence>
+        <DevCrewRouter />
         <ToastContainer
           position="bottom-right"
           autoClose={3000}

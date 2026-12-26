@@ -35,8 +35,6 @@ export default function LandingPage() {
       {/* Centered Hero Content */}
       <div className="relative z-10 max-w-3xl mx-auto text-center flex flex-col items-center">
         <motion.h1
-          data-aos="zoom-in"
-          data-aos-duration="700"
           initial={{ opacity: 0, y: 18, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
@@ -46,8 +44,6 @@ export default function LandingPage() {
         </motion.h1>
 
         <motion.p
-          data-aos="fade-up"
-          data-aos-delay="120"
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
@@ -60,8 +56,6 @@ export default function LandingPage() {
 
         {/* Interactive Launch Actions */}
         <motion.div
-          data-aos="fade-up"
-          data-aos-delay="220"
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.32 }}

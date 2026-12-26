@@ -319,28 +319,31 @@ export default function DashboardPage() {
             {GENERATED_DOCS_TILES.map((tile, idx) => {
               const matchingDeliverable = DELIVERABLES_DATA.find((d) => d.id === tile.docId);
               return (
-                <motion.button
+                <div
                   key={tile.id}
-                  type="button"
                   data-aos="zoom-in"
-                  data-aos-delay={240 + idx * 60}
-                  whileHover={{ y: -3, scale: 1.02 }}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => {
-                    if (projectSubmitted && matchingDeliverable) {
-                      setPreviewDoc(matchingDeliverable);
-                    } else {
-                      navigateTo(tile.route);
-                    }
-                  }}
-                  className={`rounded-xl border px-3 py-5 text-center text-xs sm:text-[13px] font-medium transition-colors cursor-pointer ${
-                    projectSubmitted
-                      ? 'bg-indigo-50/40 border-indigo-200/80 text-indigo-800 hover:bg-indigo-50 hover:shadow-sm'
-                      : 'bg-slate-50/80 border-slate-200/70 text-slate-500 hover:border-indigo-200 hover:text-indigo-700 hover:bg-white'
-                  }`}
+                  data-aos-delay={220 + idx * 60}
                 >
-                  {tile.label}
-                </motion.button>
+                  <motion.button
+                    type="button"
+                    whileHover={{ y: -3, scale: 1.02 }}
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => {
+                      if (projectSubmitted && matchingDeliverable) {
+                        setPreviewDoc(matchingDeliverable);
+                      } else {
+                        navigateTo(tile.route);
+                      }
+                    }}
+                    className={`w-full rounded-xl border px-3 py-5 text-center text-xs sm:text-[13px] font-medium transition-colors cursor-pointer ${
+                      projectSubmitted
+                        ? 'bg-indigo-50/40 border-indigo-200/80 text-indigo-800 hover:bg-indigo-50 hover:shadow-sm'
+                        : 'bg-slate-50/80 border-slate-200/70 text-slate-500 hover:border-indigo-200 hover:text-indigo-700 hover:bg-white'
+                    }`}
+                  >
+                    {tile.label}
+                  </motion.button>
+                </div>
               );
             })}
           </div>

@@ -5,26 +5,22 @@ import { NAV_ITEMS } from '../../data/dummyData';
 import { useProject } from '../../context/ProjectContext';
 import PrototypeFooter from './PrototypeFooter';
 
-export default function AppShell({ children }) {
-  const {
-    currentView,
-    navigateTo,
-    mobileMenuOpen,
-    setMobileMenuOpen,
-    projectSubmitted,
-    showToast,
-  } = useProject();
-
-  const activeNav = NAV_ITEMS.find((item) => item.id === currentView) || NAV_ITEMS[0];
-
-  const SidebarContent = ({ isMobile = false }) => (
+function SidebarNav({
+  isMobile = false,
+  currentView,
+  projectSubmitted,
+  onNavigate,
+  onCloseMobile,
+  onSignOut,
+}) {
+  return (
     <div className="flex flex-col h-full justify-between">
       <div>
         <div className="flex items-center justify-between px-3 mb-6">
           <motion.button
             type="button"
             whileHover={{ x: 2 }}
-            onClick={() => navigateTo('landing')}
+            onClick={() => onNavigate('landing')}
             className="text-left group focus:outline-none cursor-pointer"
             title="Back to Welcome Screen"
           >
@@ -35,7 +31,7 @@ export default function AppShell({ children }) {
           {isMobile && (
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={onCloseMobile}
               className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               aria-label="Close navigation menu"
             >
@@ -54,9 +50,11 @@ export default function AppShell({ children }) {
                 whileHover={{ x: isActive ? 0 : 3 }}
                 whileTap={{ scale: 0.98 }}
                 transition={{ duration: 0.15 }}
-                onClick={() => navigateTo(item.id)}
+                onClick={() => onNavigate(item.id)}
                 className={`relative w-full text-left px-3.5 py-2.5 rounded-xl text-[13.5px] font-medium transition-colors cursor-pointer ${
-                  isActive ? 'text-white' : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.05]'
+                  isActive
+                    ? 'text-white'
+                    : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.05]'
                 }`}
               >
                 {isActive && (
@@ -85,7 +83,7 @@ export default function AppShell({ children }) {
       <div className="pt-4 mt-4 border-t border-white/8 space-y-1">
         <button
           type="button"
-          onClick={() => navigateTo('landing')}
+          onClick={() => onNavigate('landing')}
           className="w-full flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs text-slate-400 hover:text-slate-200 hover:bg-white/[0.05] transition-colors cursor-pointer"
         >
           <Sparkles className="w-3.5 h-3.5" />
@@ -93,10 +91,7 @@ export default function AppShell({ children }) {
         </button>
         <button
           type="button"
-          onClick={() => {
-            showToast('Signed out of Dev Crew.', 'info');
-            navigateTo('signin');
-          }}
+          onClick={onSignOut}
           className="w-full flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs text-slate-400 hover:text-rose-300 hover:bg-white/[0.05] transition-colors cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />
@@ -105,13 +100,36 @@ export default function AppShell({ children }) {
       </div>
     </div>
   );
+}
+
+export default function AppShell({ children }) {
+  const {
+    currentView,
+    navigateTo,
+    mobileMenuOpen,
+    setMobileMenuOpen,
+    projectSubmitted,
+    showToast,
+  } = useProject();
+
+  const activeNav = NAV_ITEMS.find((item) => item.id === currentView) || NAV_ITEMS[0];
+
+  const handleSignOut = () => {
+    showToast('Signed out of Dev Crew.', 'info');
+    navigateTo('signin');
+  };
 
   return (
     <div className="min-h-screen w-full flex flex-col bg-[#f3f5fa]">
       <div className="flex-1 flex min-w-0">
-        {/* Sticky Desktop Sidebar so window scrolling drives AOS natively */}
+        {/* Sticky Desktop Sidebar (stable component, never remounts on state updates) */}
         <aside className="hidden lg:flex w-[228px] shrink-0 sticky top-0 h-[calc(100vh-34px)] bg-[#0e1428] border-r border-white/6 px-3.5 py-5 flex-col overflow-y-auto dark-scroll z-20">
-          <SidebarContent />
+          <SidebarNav
+            currentView={currentView}
+            projectSubmitted={projectSubmitted}
+            onNavigate={navigateTo}
+            onSignOut={handleSignOut}
+          />
         </aside>
 
         {/* Mobile / Tablet Slide-over Drawer */}
@@ -132,7 +150,14 @@ export default function AppShell({ children }) {
                 transition={{ type: 'spring', stiffness: 360, damping: 32 }}
                 className="fixed inset-y-0 left-0 w-[250px] bg-[#0e1428] px-3.5 py-5 z-50 lg:hidden shadow-2xl overflow-y-auto dark-scroll"
               >
-                <SidebarContent isMobile />
+                <SidebarNav
+                  isMobile
+                  currentView={currentView}
+                  projectSubmitted={projectSubmitted}
+                  onNavigate={navigateTo}
+                  onCloseMobile={() => setMobileMenuOpen(false)}
+                  onSignOut={handleSignOut}
+                />
               </motion.aside>
             </>
           )}
@@ -158,20 +183,17 @@ export default function AppShell({ children }) {
             </span>
           </header>
 
-          {/* Main Workspace Canvas (scrolls naturally with window for AOS) */}
+          {/* Main Workspace Canvas — mounts immediately on view switch so AOS never stalls */}
           <main className="flex-1 px-4 sm:px-6 lg:px-8 py-5 sm:py-6 pb-10">
             <div className="max-w-[1260px] mx-auto w-full">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentView}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {children}
-                </motion.div>
-              </AnimatePresence>
+              <motion.div
+                key={currentView}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {children}
+              </motion.div>
             </div>
           </main>
         </div>
