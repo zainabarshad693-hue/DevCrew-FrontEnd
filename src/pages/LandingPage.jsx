@@ -58,65 +58,13 @@ export default function LandingPage() {
           for Automated SDLC
         </motion.p>
 
-        <motion.div
-          data-aos="fade-up"
-          data-aos-delay="220"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.28 }}
-          className="mt-10 sm:mt-12"
-        >
-          <p className="text-base sm:text-lg font-bold tracking-wide text-white">
-            {UNIVERSITY_INFO.university}
-          </p>
-          <p className="mt-1 text-xs sm:text-sm text-slate-400 font-medium">
-            {UNIVERSITY_INFO.college}
-          </p>
-        </motion.div>
-
-        <motion.div
-          data-aos="zoom-in"
-          data-aos-delay="300"
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.38 }}
-          className="mt-6"
-        >
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/15 bg-white/[0.05] text-xs font-medium text-slate-200 backdrop-blur-xs shadow-[0_0_24px_rgba(6,182,212,0.12)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-            <span>{UNIVERSITY_INFO.badge}</span>
-          </span>
-        </motion.div>
-
-        <motion.div
-          data-aos="fade-up"
-          data-aos-delay="380"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.48 }}
-          className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-[13.5px] font-medium text-slate-400"
-        >
-          {UNIVERSITY_INFO.team.map((member, idx) => (
-            <motion.span
-              key={member}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 + idx * 0.08 }}
-              whileHover={{ y: -2, color: '#67e8f9' }}
-              className="transition-colors cursor-default"
-            >
-              {member}
-            </motion.span>
-          ))}
-        </motion.div>
-
         {/* Interactive Launch Actions */}
         <motion.div
           data-aos="fade-up"
-          data-aos-delay="460"
+          data-aos-delay="220"
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.64 }}
+          transition={{ duration: 0.55, delay: 0.32 }}
           className="mt-10 flex flex-wrap items-center justify-center gap-3"
         >
           <motion.button

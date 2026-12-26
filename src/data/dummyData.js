@@ -714,8 +714,8 @@ export const DELIVERABLES_DATA = [
     summary: 'Consolidated FYP engineering package compiling SRS, Architecture, UML, Database Design, Code Templates, and QA Report.',
     previewLines: [
       'Compiled Package: Dev Crew Multi-Agent SDLC Report',
-      'Institution: Riphah International University Faisalabad',
-      'Team: Hina Javed, Zainab Arshad, Ayesha Rizwan, Malyaka Waseem',
+      'Project: Smart Library Management System',
+      'Included: SRS, Architecture, UML, Database, Code & QA Tests',
       'Review Status: Ready for final team sign-off',
     ],
   },

@@ -173,7 +173,7 @@ export default function TechStackPage() {
                   } ${isActive ? step.activeBorder : `${step.border} hover:shadow-sm`}`}
                 >
                   {step.isAi && (
-                    <span className="absolute -top-2.5 right-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider text-white dc-gradient-btn shadow-xs">
+                    <span className="absolute -top-2.5 right-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider text-white bg-gradient-to-r from-cyan-500 via-indigo-500 to-violet-600 shadow-xs">
                       <Sparkles className="w-2.5 h-2.5" />
                       <span>AI</span>
                     </span>
