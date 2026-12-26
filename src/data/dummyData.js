@@ -1,10 +1,6 @@
-export const UNIVERSITY_INFO = {
+export const BRAND_INFO = {
   brand: 'Dev Crew',
   subtitle: 'A Multi-Agent AI Framework for Automated SDLC',
-  university: 'Riphah International University Faisalabad',
-  college: 'Riphah College of Computing',
-  badge: 'Final Year Project',
-  team: ['Hina Javed', 'Zainab Arshad', 'Ayesha Rizwan', 'Malyaka Waseem'],
 };
 
 export const NAV_ITEMS = [
@@ -26,7 +22,7 @@ export const DASHBOARD_AGENTS = [
     description: 'Coordinates the workflow',
     accent: '#06b6d4',
     accentSoft: 'rgba(6, 182, 212, 0.12)',
-    stepIndex: 1,
+    stepIndex: 0,
     route: 'orchestrator',
   },
   {
@@ -35,7 +31,7 @@ export const DASHBOARD_AGENTS = [
     description: 'Requirements and SRS',
     accent: '#3b82f6',
     accentSoft: 'rgba(59, 130, 246, 0.12)',
-    stepIndex: 2,
+    stepIndex: 1,
     route: 'requirements',
   },
   {
@@ -44,7 +40,7 @@ export const DASHBOARD_AGENTS = [
     description: 'Design and UML',
     accent: '#8b5cf6',
     accentSoft: 'rgba(139, 92, 246, 0.12)',
-    stepIndex: 3,
+    stepIndex: 2,
     route: 'architect',
   },
   {
@@ -53,7 +49,7 @@ export const DASHBOARD_AGENTS = [
     description: 'Structure and code preview',
     accent: '#ec4899',
     accentSoft: 'rgba(236, 72, 153, 0.12)',
-    stepIndex: 4,
+    stepIndex: 3,
     route: 'development',
   },
   {
@@ -62,7 +58,7 @@ export const DASHBOARD_AGENTS = [
     description: 'Tests and review',
     accent: '#10b981',
     accentSoft: 'rgba(16, 185, 129, 0.12)',
-    stepIndex: 5,
+    stepIndex: 4,
     route: 'qa',
   },
 ];
@@ -394,82 +390,86 @@ def create(book: Book) -> Book:
 def get_by_id(book_id: str):
     return next((b for b in _books_store if b.bookId == book_id), None)`,
   },
-  'frontend/index.html': {
-    name: 'index.html',
-    language: 'html',
+  'frontend/src/App.jsx': {
+    name: 'App.jsx',
+    language: 'jsx',
     notes: [
-      'Clean semantic markup for the library client UI',
-      'Connects to REST API endpoints via app.js',
+      'React root component fetching /books from FastAPI',
+      'Matches NFR-02 simple, responsive interface requirement',
     ],
-    content: `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Smart Library Management System</title>
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-  <header class="topbar">
-    <h1>Smart Library</h1>
-    <input id="searchInput" placeholder="Search books by title..." />
-  </header>
-  <main id="bookList" class="catalogue-grid"></main>
-  <script src="app.js"></script>
-</body>
-</html>`,
+    content: `// Preview only: suggested React template
+import { useState, useEffect } from "react";
+import BookCard from "./BookCard";
+
+const API_BASE = "http://localhost:8000";
+
+export default function App() {
+  const [query, setQuery] = useState("");
+  const [books, setBooks] = useState([]);
+
+  useEffect(() => {
+    fetch(\`\${API_BASE}/books/?title=\${encodeURIComponent(query)}\`)
+      .then((res) => res.json())
+      .then((data) => setBooks(data));
+  }, [query]);
+
+  return (
+    <main className="catalogue-page">
+      <input
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Search books by title..."
+      />
+      <div className="catalogue-grid">
+        {books.map((b) => <BookCard key={b.bookId} book={b} />)}
+      </div>
+    </main>
+  );
+}`,
   },
-  'frontend/style.css': {
-    name: 'style.css',
+  'frontend/src/BookCard.jsx': {
+    name: 'BookCard.jsx',
+    language: 'jsx',
+    notes: [
+      'Reusable React card showing title, author, and copy status',
+      'Disables loan trigger cleanly when copies reach zero',
+    ],
+    content: `// Preview only: suggested React component
+export default function BookCard({ book, onIssue }) {
+  const available = book.copies > 0;
+
+  return (
+    <article className="book-card">
+      <h3>{book.title}</h3>
+      <p>{book.author}</p>
+      <span>{available ? \`\${book.copies} copies\` : "Unavailable"}</span>
+      <button disabled={!available} onClick={() => onIssue(book.bookId)}>
+        Issue Book
+      </button>
+    </article>
+  );
+}`,
+  },
+  'frontend/src/index.css': {
+    name: 'index.css',
     language: 'css',
     notes: [
-      'Responsive grid layout for catalogue cards',
-      'Matches NFR-02 simple responsive interface goal',
+      'Responsive grid styling for the React library UI',
+      'Clean spacing and neutral light background tokens',
     ],
     content: `/* Preview only: suggested template */
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  background: #f5f7fb;
-  color: #0f172a;
-}
-
-.topbar {
-  display: flex;
-  justify-content: space-between;
-  padding: 16px 24px;
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
+.catalogue-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px;
 }
 
 .catalogue-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 16px;
-  padding: 24px;
+  margin-top: 20px;
 }`,
-  },
-  'frontend/app.js': {
-    name: 'app.js',
-    language: 'javascript',
-    notes: [
-      'Fetches catalogue entries from FastAPI /books endpoint',
-      'Renders clear feedback messages on API errors',
-    ],
-    content: `// Preview only: suggested template
-const API_BASE = "http://localhost:8000";
-
-async function loadBooks(query = "") {
-  const res = await fetch(\`\${API_BASE}/books/?title=\${encodeURIComponent(query)}\`);
-  if (!res.ok) {
-    throw new Error("Unable to fetch library catalogue");
-  }
-  const books = await res.json();
-  renderCatalogue(books);
-}
-
-document.getElementById("searchInput").addEventListener("input", (e) => {
-  loadBooks(e.target.value);
-});`,
   },
   'tests/test_books.py': {
     name: 'test_books.py',
@@ -514,7 +514,7 @@ Generated template structure by **Dev Crew — Development Agent**.
 - \`app/routes/\` — FastAPI REST endpoints (\`books.py\`, \`loans.py\`)
 - \`app/models/\` — Pydantic data models matching Firestore collections
 - \`app/services/\` — Business logic and data access abstraction
-- \`frontend/\` — Responsive HTML, CSS, and JavaScript client
+- \`frontend/\` — Responsive React web client
 - \`tests/\` — Proposed Pytest verification suite`,
   },
 };
@@ -559,9 +559,16 @@ export const EXPLORER_TREE = [
         type: 'folder',
         defaultOpen: true,
         children: [
-          { name: 'index.html', type: 'file', path: 'frontend/index.html' },
-          { name: 'style.css', type: 'file', path: 'frontend/style.css' },
-          { name: 'app.js', type: 'file', path: 'frontend/app.js' },
+          {
+            name: 'src',
+            type: 'folder',
+            defaultOpen: true,
+            children: [
+              { name: 'App.jsx', type: 'file', path: 'frontend/src/App.jsx' },
+              { name: 'BookCard.jsx', type: 'file', path: 'frontend/src/BookCard.jsx' },
+              { name: 'index.css', type: 'file', path: 'frontend/src/index.css' },
+            ],
+          },
         ],
       },
       {
@@ -639,10 +646,10 @@ export const DELIVERABLES_DATA = [
     formats: 'PDF',
     badge: 'PDF',
     badgeBg: '#ef4444',
-    summary: 'Layered web architecture specification mapping HTML/CSS/JS frontend, FastAPI REST API, service layer, and Firebase Firestore.',
+    summary: 'Layered web architecture specification mapping React frontend, FastAPI REST API, service layer, and Firebase Firestore.',
     previewLines: [
       'Pattern: Layered Web Architecture + Modular REST API',
-      'Client: Responsive HTML, CSS, JavaScript UI',
+      'Client: Responsive React UI',
       'Server: Python FastAPI (Books & Loans Routers)',
       'Security: Role-based checks on protected Librarian/Admin endpoints',
       'Persistence: Firebase Firestore Document Collections',
@@ -688,7 +695,7 @@ export const DELIVERABLES_DATA = [
       'smart-library/app/routes/books.py & loans.py',
       'smart-library/app/models/book.py',
       'smart-library/app/services/book_service.py',
-      'smart-library/frontend/ (index.html, style.css, app.js)',
+      'smart-library/frontend/src/ (App.jsx, BookCard.jsx, index.css)',
     ],
   },
   {

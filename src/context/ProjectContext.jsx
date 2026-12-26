@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'react-toastify';
 import { LANGUAGE_PRESETS, ORCHESTRATOR_STEPS } from '../data/dummyData';
 
@@ -7,6 +7,9 @@ const ProjectContext = createContext(null);
 export function ProjectProvider({ children }) {
   const [currentView, setCurrentView] = useState('landing');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Active file in Development Agent IDE (allows direct jump from QA -> loans.py)
+  const [selectedCodeFile, setSelectedCodeFile] = useState('app/routes/books.py');
 
   // Project state — begins in the clean initial state shown in Screenshot 3
   const [projectSubmitted, setProjectSubmitted] = useState(false);
@@ -26,6 +29,7 @@ export function ProjectProvider({ children }) {
   const [qaAttempt, setQaAttempt] = useState(1);
   const [qaRunning, setQaRunning] = useState(false);
   const [qaResolved, setQaResolved] = useState(false);
+  const qaTimersRef = useRef([]);
 
   // Recent activities list
   const [activities, setActivities] = useState([
@@ -37,6 +41,15 @@ export function ProjectProvider({ children }) {
   // Document preview modal
   const [previewDoc, setPreviewDoc] = useState(null);
 
+  const clearQaTimers = useCallback(() => {
+    qaTimersRef.current.forEach((id) => clearTimeout(id));
+    qaTimersRef.current = [];
+  }, []);
+
+  useEffect(() => {
+    return () => clearQaTimers();
+  }, [clearQaTimers]);
+
   const showToast = useCallback((message, type = 'info') => {
     const toastFn = toast[type] || toast.info;
     toastFn(message, { toastId: `${type}-${message}` });
@@ -44,6 +57,12 @@ export function ProjectProvider({ children }) {
 
   const navigateTo = useCallback((view) => {
     setCurrentView(view);
+    setMobileMenuOpen(false);
+  }, []);
+
+  const openCodeFile = useCallback((filePath) => {
+    setSelectedCodeFile(filePath);
+    setCurrentView('development');
     setMobileMenuOpen(false);
   }, []);
 
@@ -87,10 +106,12 @@ export function ProjectProvider({ children }) {
   // Submit a new project from Screen 4
   const submitProject = useCallback(
     (formData) => {
+      clearQaTimers();
       setProject(formData);
       setProjectSubmitted(true);
       setOrchestratorStep(0);
       setIsPipelineRunning(true);
+      setQaRunning(false);
       setQaStage(1);
       setQaResolved(false);
       setQaAttempt(1);
@@ -102,27 +123,28 @@ export function ProjectProvider({ children }) {
       setCurrentView('orchestrator');
       showToast(`"${formData.name}" submitted — Orchestrator started.`, 'success');
     },
-    [showToast]
+    [clearQaTimers, showToast]
   );
 
   // Start interactive QA Review -> Issue Found -> Correction -> Re-check loop
   const startQaReview = useCallback(() => {
     if (qaRunning) return;
+    clearQaTimers();
     setQaRunning(true);
     setQaResolved(false);
     setQaStage(0);
     setQaAttempt(1);
 
-    setTimeout(() => {
+    const t1 = setTimeout(() => {
       setQaStage(1); // Issue found
     }, 950);
 
-    setTimeout(() => {
+    const t2 = setTimeout(() => {
       setQaStage(2); // Correction attempt 1
       setQaAttempt(1);
     }, 2200);
 
-    setTimeout(() => {
+    const t3 = setTimeout(() => {
       setQaStage(3); // Re-check passed
       setQaResolved(true);
       setQaRunning(false);
@@ -134,37 +156,26 @@ export function ProjectProvider({ children }) {
       );
       showToast('QA re-check passed: QA-01 availability check added to loans.py.', 'success');
     }, 3650);
-  }, [qaRunning, showToast]);
+
+    qaTimersRef.current = [t1, t2, t3];
+  }, [qaRunning, clearQaTimers, showToast]);
 
   const resetQaToSample = useCallback(() => {
+    clearQaTimers();
     setQaRunning(false);
     setQaStage(1);
     setQaAttempt(1);
     setQaResolved(false);
-  }, []);
-
-  // Reset entire prototype back to clean Screenshot 3 state for FYP demo replays
-  const resetDemo = useCallback(() => {
-    setProjectSubmitted(false);
-    setIsPipelineRunning(false);
-    setOrchestratorStep(3);
-    setQaRunning(false);
-    setQaStage(1);
-    setQaAttempt(1);
-    setQaResolved(false);
-    setActivities([
-      'Workspace opened',
-      'Five agents listed for this prototype',
-      'Ready for a new project',
-    ]);
-    showToast('Prototype state reset to initial demo view.', 'info');
-  }, [showToast]);
+  }, [clearQaTimers]);
 
   const value = {
     currentView,
     navigateTo,
     mobileMenuOpen,
     setMobileMenuOpen,
+    selectedCodeFile,
+    setSelectedCodeFile,
+    openCodeFile,
     projectSubmitted,
     project,
     setProject,
@@ -184,7 +195,6 @@ export function ProjectProvider({ children }) {
     showToast,
     previewDoc,
     setPreviewDoc,
-    resetDemo,
   };
 
   return <ProjectContext.Provider value={value}>{children}</ProjectContext.Provider>;

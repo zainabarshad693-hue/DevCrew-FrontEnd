@@ -89,8 +89,7 @@ function TreeNode({ node, depth = 0, selectedPath, onSelect, qaResolved }) {
 }
 
 export default function DevelopmentPage() {
-  const { qaResolved, showToast } = useProject();
-  const [selectedPath, setSelectedPath] = useState('app/routes/books.py');
+  const { qaResolved, showToast, selectedCodeFile: selectedPath, setSelectedCodeFile: setSelectedPath } = useProject();
   const [copied, setCopied] = useState(false);
 
   const fileObj = CODE_FILES[selectedPath] || CODE_FILES['app/routes/books.py'];

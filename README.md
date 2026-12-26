@@ -1,8 +1,6 @@
 # DevCrew-FrontEnd
 
-**Dev Crew — A Multi-Agent AI Framework for Automated SDLC**  
-*Riphah International University Faisalabad — Riphah College of Computing (Final Year Project)*  
-Team: Hina Javed · Zainab Arshad · Ayesha Rizwan · Malyaka Waseem
+**Dev Crew — A Multi-Agent AI Framework for Automated SDLC**
 
 ## Overview
 
@@ -25,6 +23,8 @@ Interactive, responsive React prototype demonstrating all 11 screens of the Dev 
 - React + Vite
 - Tailwind CSS
 - Framer Motion
+- AOS (Animate On Scroll)
+- React Toastify
 - Lucide React
 
 ## Run Locally

@@ -189,28 +189,6 @@
   animation: dashFlow 1.1s linear infinite;
 }
 
-/* Continuous dot stream along n8n -> Python bridge */
-@keyframes packetSlide {
-  0% {
-    transform: translateX(-8px);
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(48px);
-    opacity: 0;
-  }
-}
-
-.animate-packet-slide {
-  animation: packetSlide 1.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
 @keyframes packetSlideY {
   0% {
     transform: translateY(-6px);

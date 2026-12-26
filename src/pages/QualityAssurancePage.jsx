@@ -12,7 +12,7 @@ export default function QualityAssurancePage() {
     qaResolved,
     startQaReview,
     resetQaToSample,
-    navigateTo,
+    openCodeFile,
   } = useProject();
 
   return (
@@ -186,6 +186,11 @@ export default function QualityAssurancePage() {
                   <CheckCircle2 className="w-4 h-4" />
                   <span>All checks passed</span>
                 </motion.p>
+              ) : qaStage === 0 && qaRunning ? (
+                <p className="text-base font-bold text-cyan-600 flex items-center gap-1.5">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Scanning code &amp; tests...</span>
+                </p>
               ) : qaStage === 2 ? (
                 <p className="text-base font-bold text-cyan-600 flex items-center gap-1.5">
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -294,7 +299,7 @@ export default function QualityAssurancePage() {
               <motion.button
                 type="button"
                 whileHover={{ x: 3 }}
-                onClick={() => navigateTo('development')}
+                onClick={() => openCodeFile('app/routes/loans.py')}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
               >
                 <span>Inspect patched loans.py in Development Agent</span>

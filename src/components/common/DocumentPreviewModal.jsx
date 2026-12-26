@@ -1,10 +1,19 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Download, FileText } from 'lucide-react';
 import { useProject } from '../../context/ProjectContext';
 
 export default function DocumentPreviewModal() {
   const { previewDoc, setPreviewDoc, showToast } = useProject();
+
+  useEffect(() => {
+    if (!previewDoc) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setPreviewDoc(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [previewDoc, setPreviewDoc]);
 
   return (
     <AnimatePresence>

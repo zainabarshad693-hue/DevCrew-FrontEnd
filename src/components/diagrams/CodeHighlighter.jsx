@@ -4,7 +4,8 @@ function highlightLine(line, language) {
   const trimmed = line.trim();
   if (
     (language === 'python' && trimmed.startsWith('#')) ||
-    ((language === 'javascript' || language === 'css') && (trimmed.startsWith('//') || trimmed.startsWith('/*')))
+    ((language === 'javascript' || language === 'jsx' || language === 'css') &&
+      (trimmed.startsWith('//') || trimmed.startsWith('/*')))
   ) {
     return <span className="text-slate-500 italic">{line}</span>;
   }
@@ -20,7 +21,7 @@ function highlightLine(line, language) {
 
   // Tokenize strings, keywords, numbers, and identifiers safely
   const tokenRegex =
-    /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:from|import|def|return|if|else|not|raise|class|const|let|async|await|function|new|throw|true|false|None)\b|\b\d+\b)/g;
+    /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:from|import|export|default|def|return|if|else|not|raise|class|const|let|async|await|function|new|throw|true|false|None|useState|useEffect)\b|\b\d+\b)/g;
 
   const parts = [];
   let lastIndex = 0;

@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import ConstellationCanvas from '../components/diagrams/ConstellationCanvas';
-import { UNIVERSITY_INFO } from '../data/dummyData';
+import { BRAND_INFO } from '../data/dummyData';
 import { useProject } from '../context/ProjectContext';
 
 export default function LandingPage() {
@@ -42,7 +42,7 @@ export default function LandingPage() {
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           className="text-5xl sm:text-6xl md:text-7xl font-extrabold tracking-tight dc-hero-shimmer drop-shadow-[0_6px_28px_rgba(6,182,212,0.22)]"
         >
-          {UNIVERSITY_INFO.brand}
+          {BRAND_INFO.brand}
         </motion.h1>
 
         <motion.p
