@@ -216,7 +216,7 @@ export const ARCHITECT_DATA = {
   technicalDesign: [
     'Layered web architecture',
     'REST API between client and server',
-    'Firestore collections for data',
+    'Supabase tables for data',
     'Role checks on protected actions',
     'Modules: accounts, catalogue, loans',
     'Diagrams: use case, class, sequence',
@@ -352,7 +352,7 @@ def return_book(loan_id: str):
     name: 'book.py',
     language: 'python',
     notes: [
-      'Pydantic schema aligns with Firestore books collection',
+      'Pydantic schema aligns with Supabase books table',
       'Explicit types enforce validation at API boundary',
     ],
     content: `# Preview only: suggested template
@@ -368,7 +368,7 @@ class Book(BaseModel):
     name: 'book_service.py',
     language: 'python',
     notes: [
-      'Isolates Firestore persistence from FastAPI routes',
+      'Isolates Supabase persistence from FastAPI routes',
       'Supports case-insensitive title search',
     ],
     content: `# Preview only: suggested template
@@ -512,7 +512,7 @@ Generated template structure by **Dev Crew — Development Agent**.
 
 ## Modules
 - \`app/routes/\` — FastAPI REST endpoints (\`books.py\`, \`loans.py\`)
-- \`app/models/\` — Pydantic data models matching Firestore collections
+- \`app/models/\` — Pydantic data models matching Supabase tables
 - \`app/services/\` — Business logic and data access abstraction
 - \`frontend/\` — Responsive React web client
 - \`tests/\` — Proposed Pytest verification suite`,
@@ -646,13 +646,13 @@ export const DELIVERABLES_DATA = [
     formats: 'PDF',
     badge: 'PDF',
     badgeBg: '#ef4444',
-    summary: 'Layered web architecture specification mapping React frontend, FastAPI REST API, service layer, and Firebase Firestore.',
+    summary: 'Layered web architecture specification mapping React frontend, FastAPI REST API, service layer, and Supabase.',
     previewLines: [
       'Pattern: Layered Web Architecture + Modular REST API',
       'Client: Responsive React UI',
       'Server: Python FastAPI (Books & Loans Routers)',
       'Security: Role-based checks on protected Librarian/Admin endpoints',
-      'Persistence: Firebase Firestore Document Collections',
+      'Persistence: Supabase (PostgreSQL Tables)',
     ],
   },
   {
@@ -675,11 +675,11 @@ export const DELIVERABLES_DATA = [
     formats: 'PDF, DOCX',
     badge: 'DOCX',
     badgeBg: '#2563eb',
-    summary: 'Firestore collection definitions, primary/foreign key mappings, and relationship constraints across users, books, and loans.',
+    summary: 'Supabase table definitions, primary/foreign key mappings, and relationship constraints across users, books, and loans.',
     previewLines: [
-      'Collection: users { userId, name, email, role }',
-      'Collection: books { bookId, title, author, copies }',
-      'Collection: loans { loanId, userId -> users, bookId -> books, dueDate }',
+      'Table: users { userId, name, email, role }',
+      'Table: books { bookId, title, author, copies }',
+      'Table: loans { loanId, userId -> users, bookId -> books, dueDate }',
       'Constraints: copies >= 0, unique email, valid FK references',
     ],
   },
@@ -731,7 +731,7 @@ export const DELIVERABLES_DATA = [
 export const TECH_STACK_ITEMS = [
   { category: 'Frontend', name: 'React', accent: '#06b6d4' },
   { category: 'Backend', name: 'Python with FastAPI', accent: '#3b82f6' },
-  { category: 'Database', name: 'Firebase Firestore', accent: '#f59e0b' },
+  { category: 'Database', name: 'Supabase', accent: '#10b981' },
   { category: 'AI integration', name: 'OpenAI API', accent: '#8b5cf6' },
   { category: 'Workflow orchestration', name: 'n8n', accent: '#ec4899' },
   { category: 'Agent logic', name: 'Python', accent: '#10b981' },

@@ -105,7 +105,7 @@ export function DatabaseDesignDiagram() {
       </div>
 
       <p className="text-[11.5px] text-slate-400 mt-5 text-center">
-        Hover any Firestore collection to inspect relational references
+        Hover any Supabase table to inspect relational references
       </p>
     </div>
   );
@@ -139,8 +139,8 @@ export function SystemArchitectureDiagram() {
     },
     {
       title: 'Data Persistence Layer',
-      tech: 'Firebase Firestore',
-      desc: 'Stores structured users, books, and loans collections with real-time consistency',
+      tech: 'Supabase',
+      desc: 'Stores structured users, books, and loans tables in PostgreSQL via Supabase',
       icon: Database,
       border: 'border-emerald-300',
       badge: 'bg-emerald-50 text-emerald-700',
@@ -335,7 +335,7 @@ export function UmlDiagramsView() {
                 { label: 'Librarian UI', x: 85, color: '#06b6d4' },
                 { label: 'FastAPI Router', x: 245, color: '#6366f1' },
                 { label: 'Book Service', x: 405, color: '#8b5cf6' },
-                { label: 'Firestore DB', x: 540, color: '#10b981' },
+                { label: 'Supabase DB', x: 540, color: '#10b981' },
               ].map((col) => (
                 <g key={col.label}>
                   <rect x={col.x - 52} y="14" width="104" height="30" rx="8" fill="#ffffff" stroke={col.color} strokeWidth="1.8" />
@@ -349,7 +349,7 @@ export function UmlDiagramsView() {
               {[
                 { y: 82, x1: 85, x2: 245, text: 'POST /loans/issue' },
                 { y: 122, x1: 245, x2: 405, text: 'checkCopies(bookId)' },
-                { y: 162, x1: 405, x2: 540, text: 'createLoanDoc()' },
+                { y: 162, x1: 405, x2: 540, text: 'insertLoanRow()' },
                 { y: 202, x1: 540, x2: 245, text: '201 Loan Created', dashed: true },
                 { y: 234, x1: 245, x2: 85, text: 'Loan Confirmation', dashed: true },
               ].map((msg, i) => (
