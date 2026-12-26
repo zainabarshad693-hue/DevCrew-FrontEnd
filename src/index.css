@@ -7,36 +7,146 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   html,
   body,
   #root {
-    height: 100%;
+    min-height: 100%;
     font-family: var(--font-sans);
   }
 }
 
-/* Brand Gradient matching Dev Crew screenshots (Cyan -> Indigo -> Violet) */
+/* Brand Gradient matching Dev Crew screenshots (Cyan -> Indigo -> Violet) + Shimmer Sweep */
 .dc-gradient-btn {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(90deg, #06b6d4 0%, #4f46e5 58%, #7c3aed 100%);
-  transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.2s ease;
+}
+
+.dc-gradient-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%) skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+
+.dc-gradient-btn:hover::after {
+  transform: translateX(130%) skewX(-20deg);
 }
 
 .dc-gradient-btn:hover {
-  filter: brightness(1.06);
-  box-shadow: 0 8px 22px -6px rgba(79, 70, 229, 0.45);
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px -6px rgba(79, 70, 229, 0.48);
 }
 
 .dc-gradient-btn:active {
-  transform: scale(0.985);
+  transform: scale(0.98);
 }
 
 .dc-sidebar-active {
   background: linear-gradient(90deg, #0891b2 0%, #4f46e5 55%, #7c3aed 100%);
-  box-shadow: 0 4px 16px -3px rgba(79, 70, 229, 0.5);
+  box-shadow: 0 6px 18px -4px rgba(79, 70, 229, 0.55);
 }
 
+/* Animated Progress Bar with subtle light sheen */
 .dc-progress-gradient {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(90deg, #06b6d4 0%, #6366f1 42%, #8b5cf6 68%, #10b981 100%);
+}
+
+.dc-progress-gradient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 100%
+  );
+  animation: sheenSweep 2.4s ease-in-out infinite;
+}
+
+@keyframes sheenSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+/* Soft floating aurora orbs for Landing & Sign-In backdrops */
+@keyframes floatOrbSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -22px, 0) scale(1.08);
+  }
+}
+
+@keyframes floatOrbReverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-26px, 20px, 0) scale(1.06);
+  }
+}
+
+.animate-orb-slow {
+  animation: floatOrbSlow 11s ease-in-out infinite;
+}
+
+.animate-orb-reverse {
+  animation: floatOrbReverse 13s ease-in-out infinite;
+}
+
+/* Animated card elevation + subtle border highlight */
+.dc-card-hover {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.dc-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px -12px rgba(15, 23, 42, 0.12),
+    0 0 0 1px rgba(99, 102, 241, 0.14);
+}
+
+/* Subtle shimmering hero text accent */
+@keyframes textShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.dc-hero-shimmer {
+  background: linear-gradient(90deg, #ffffff 0%, #e0f2fe 35%, #ffffff 55%, #ddd6fe 85%, #ffffff 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: textShimmer 7s ease-in-out infinite;
 }
 
 /* Custom sleek scrollbars */
@@ -76,5 +186,48 @@
 
 .animate-dash-flow {
   stroke-dasharray: 6 6;
-  animation: dashFlow 1.2s linear infinite;
+  animation: dashFlow 1.1s linear infinite;
+}
+
+/* Continuous dot stream along n8n -> Python bridge */
+@keyframes packetSlide {
+  0% {
+    transform: translateX(-8px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(48px);
+    opacity: 0;
+  }
+}
+
+.animate-packet-slide {
+  animation: packetSlide 1.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes packetSlideY {
+  0% {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(28px);
+    opacity: 0;
+  }
+}
+
+.animate-packet-slide-y {
+  animation: packetSlideY 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }

@@ -7,16 +7,19 @@ export function DatabaseDesignDiagram() {
   const [hoveredEntity, setHoveredEntity] = useState(null);
   const { users, books, loans } = ARCHITECT_DATA.entities;
 
-  const EntityCard = ({ entity, id }) => {
+  const EntityCard = ({ entity, id, delay = 0 }) => {
     const highlighted = hoveredEntity === id;
     return (
       <motion.div
-        whileHover={{ y: -2 }}
+        initial={{ opacity: 0, y: 14, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ delay, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        whileHover={{ y: -4, scale: 1.02 }}
         onMouseEnter={() => setHoveredEntity(id)}
         onMouseLeave={() => setHoveredEntity(null)}
-        className={`w-full max-w-[205px] rounded-2xl bg-white border-2 px-5 py-4 text-center transition-all ${
+        className={`w-full max-w-[205px] rounded-2xl bg-white border-2 px-5 py-4 text-center transition-all cursor-default ${
           highlighted
-            ? 'border-violet-500 shadow-[0_10px_28px_-10px_rgba(139,92,246,0.4)]'
+            ? 'border-violet-500 shadow-[0_14px_32px_-10px_rgba(139,92,246,0.42)]'
             : 'border-violet-300/90 shadow-xs'
         }`}
       >
@@ -44,14 +47,14 @@ export function DatabaseDesignDiagram() {
 
   return (
     <div className="relative w-full py-4 sm:py-6 px-2 flex flex-col items-center justify-center min-h-[370px]">
-      {/* Desktop ER Layout matching Screenshot 7 */}
+      {/* Desktop ER Layout matching Screenshot 7 with animated relationship pulses */}
       <div className="w-full max-w-[560px] mx-auto">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-12 justify-items-center">
-          <EntityCard entity={users} id="users" />
-          <EntityCard entity={books} id="books" />
+          <EntityCard entity={users} id="users" delay={0.04} />
+          <EntityCard entity={books} id="books" delay={0.12} />
         </div>
 
-        {/* Clean Orthogonal Connectors matching Screenshot 7 */}
+        {/* Clean Orthogonal Connectors with animated flowing dots */}
         <div className="hidden sm:block w-full h-14">
           <svg viewBox="0 0 560 56" className="w-full h-full overflow-visible">
             {/* Left elbow: users -> loans */}
@@ -60,16 +63,33 @@ export function DatabaseDesignDiagram() {
               fill="none"
               stroke={hoveredEntity === 'users' || hoveredEntity === 'loans' ? '#7c3aed' : '#a78bfa'}
               strokeWidth={hoveredEntity === 'users' || hoveredEntity === 'loans' ? 2.4 : 1.7}
-              className={hoveredEntity ? 'animate-dash-flow' : ''}
+              className={hoveredEntity === 'users' || hoveredEntity === 'loans' ? 'animate-dash-flow' : ''}
             />
+            <circle r="3.2" fill="#8b5cf6">
+              <animateMotion
+                dur="2.4s"
+                repeatCount="indefinite"
+                path="M 135 0 L 135 28 L 245 28 L 245 56"
+              />
+            </circle>
+
             {/* Right elbow: books -> loans */}
             <path
               d="M 425 0 L 425 28 L 315 28 L 315 56"
               fill="none"
               stroke={hoveredEntity === 'books' || hoveredEntity === 'loans' ? '#7c3aed' : '#a78bfa'}
               strokeWidth={hoveredEntity === 'books' || hoveredEntity === 'loans' ? 2.4 : 1.7}
-              className={hoveredEntity ? 'animate-dash-flow' : ''}
+              className={hoveredEntity === 'books' || hoveredEntity === 'loans' ? 'animate-dash-flow' : ''}
             />
+            <circle r="3.2" fill="#8b5cf6">
+              <animateMotion
+                dur="2.4s"
+                begin="1.2s"
+                repeatCount="indefinite"
+                path="M 425 0 L 425 28 L 315 28 L 315 56"
+              />
+            </circle>
+
             <text x="148" y="21" fontSize="10" fill="#7c3aed" fontWeight="600">
               1 : N
             </text>
@@ -80,7 +100,7 @@ export function DatabaseDesignDiagram() {
         </div>
 
         <div className="flex justify-center mt-5 sm:mt-0">
-          <EntityCard entity={loans} id="loans" />
+          <EntityCard entity={loans} id="loans" delay={0.2} />
         </div>
       </div>
 
@@ -128,16 +148,17 @@ export function SystemArchitectureDiagram() {
   ];
 
   return (
-    <div className="py-4 px-2 sm:px-4 space-y-3 min-h-[370px] flex flex-col justify-center">
+    <div className="py-4 px-2 sm:px-4 space-y-2.5 min-h-[370px] flex flex-col justify-center">
       {tiers.map((tier, idx) => {
         const Icon = tier.icon;
         return (
           <React.Fragment key={tier.title}>
             <motion.div
-              initial={{ opacity: 0, x: -10 }}
+              initial={{ opacity: 0, x: -16 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: idx * 0.08 }}
-              className={`rounded-xl bg-white border-2 ${tier.border} px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs`}
+              transition={{ delay: idx * 0.09, duration: 0.32 }}
+              whileHover={{ x: 4, scale: 1.01 }}
+              className={`rounded-xl bg-white border-2 ${tier.border} px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs hover:shadow-md transition-shadow`}
             >
               <div className="flex items-start sm:items-center gap-3">
                 <div className={`p-2 rounded-lg shrink-0 ${tier.badge}`}>
@@ -153,8 +174,9 @@ export function SystemArchitectureDiagram() {
               </span>
             </motion.div>
             {idx < tiers.length - 1 && (
-              <div className="flex justify-center">
-                <div className="h-3.5 w-0.5 bg-gradient-to-b from-slate-300 to-violet-400" />
+              <div className="flex justify-center relative h-4 overflow-hidden">
+                <div className="h-full w-0.5 bg-gradient-to-b from-slate-300 to-violet-400" />
+                <span className="absolute top-0 w-1.5 h-1.5 rounded-full bg-violet-500 animate-packet-slide-y" />
               </div>
             )}
           </React.Fragment>
@@ -175,18 +197,19 @@ export function UmlDiagramsView() {
           { id: 'class', label: 'Class Diagram' },
           { id: 'sequence', label: 'Sequence Diagram' },
         ].map((tab) => (
-          <button
+          <motion.button
             key={tab.id}
             type="button"
+            whileTap={{ scale: 0.96 }}
             onClick={() => setUmlType(tab.id)}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
               umlType === tab.id
                 ? 'bg-violet-600 text-white shadow-xs'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
             }`}
           >
             {tab.label}
-          </button>
+          </motion.button>
         ))}
       </div>
 
@@ -194,19 +217,17 @@ export function UmlDiagramsView() {
         {umlType === 'use-case' && (
           <motion.div
             key="use-case"
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             className="flex-1 overflow-x-auto flex items-center justify-center"
           >
             <svg viewBox="0 0 600 280" className="w-full max-w-[580px] h-auto">
-              {/* System boundary */}
               <rect x="165" y="16" width="270" height="248" rx="14" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
               <text x="300" y="38" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#334155">
                 Smart Library System
               </text>
 
-              {/* Actors */}
               {[
                 { label: 'Student', x: 65, y: 95, color: '#06b6d4' },
                 { label: 'Librarian', x: 65, y: 205, color: '#8b5cf6' },
@@ -224,7 +245,6 @@ export function UmlDiagramsView() {
                 </g>
               ))}
 
-              {/* Use Case Ovals */}
               {[
                 { label: 'Search Catalogue', y: 78 },
                 { label: 'View Active Loans', y: 126 },
@@ -239,7 +259,6 @@ export function UmlDiagramsView() {
                 </g>
               ))}
 
-              {/* Connections */}
               <line x1="84" y1="90" x2="202" y2="78" stroke="#94a3b8" strokeWidth="1.4" />
               <line x1="84" y1="100" x2="202" y2="126" stroke="#94a3b8" strokeWidth="1.4" />
               <line x1="84" y1="196" x2="202" y2="174" stroke="#94a3b8" strokeWidth="1.4" />
@@ -252,7 +271,7 @@ export function UmlDiagramsView() {
         {umlType === 'class' && (
           <motion.div
             key="class"
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3 items-start pt-2"
@@ -276,8 +295,15 @@ export function UmlDiagramsView() {
                 methods: ['+ issueBook()', '+ returnBook()'],
                 accent: 'border-emerald-300 bg-emerald-50/50',
               },
-            ].map((cls) => (
-              <div key={cls.name} className={`rounded-xl border-2 ${cls.accent} overflow-hidden bg-white shadow-xs`}>
+            ].map((cls, idx) => (
+              <motion.div
+                key={cls.name}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: idx * 0.08 }}
+                whileHover={{ y: -3 }}
+                className={`rounded-xl border-2 ${cls.accent} overflow-hidden bg-white shadow-xs`}
+              >
                 <div className="px-3 py-2 font-bold text-center text-xs text-slate-900 border-b border-slate-200/80 bg-slate-50">
                   {cls.name}
                 </div>
@@ -291,7 +317,7 @@ export function UmlDiagramsView() {
                     <div key={m}>{m}</div>
                   ))}
                 </div>
-              </div>
+              </motion.div>
             ))}
           </motion.div>
         )}
@@ -299,7 +325,7 @@ export function UmlDiagramsView() {
         {umlType === 'sequence' && (
           <motion.div
             key="sequence"
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             className="flex-1 overflow-x-auto flex items-center justify-center"
@@ -320,7 +346,6 @@ export function UmlDiagramsView() {
                 </g>
               ))}
 
-              {/* Messages */}
               {[
                 { y: 82, x1: 85, x2: 245, text: 'POST /loans/issue' },
                 { y: 122, x1: 245, x2: 405, text: 'checkCopies(bookId)' },

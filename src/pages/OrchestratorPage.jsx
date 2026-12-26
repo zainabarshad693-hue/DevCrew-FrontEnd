@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Play, Pause, RotateCcw, SkipForward } from 'lucide-react';
 import { ORCHESTRATOR_STEPS } from '../data/dummyData';
 import { useProject } from '../context/ProjectContext';
@@ -31,20 +31,35 @@ export default function OrchestratorPage() {
   return (
     <div className="space-y-5">
       {/* Header matching Screenshot 5 */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div
+        data-aos="fade-down"
+        data-aos-duration="500"
+        className="flex flex-col md:flex-row md:items-center justify-between gap-3"
+      >
         <div>
           <h1 className="text-2xl sm:text-[26px] font-bold text-slate-900 tracking-tight">
             Workflow orchestration
           </h1>
-          <p className="text-xs sm:text-[13.5px] text-slate-500 mt-0.5">
-            {currentStepInfo.subtitle}
-          </p>
+          <AnimatePresence mode="wait">
+            <motion.p
+              key={currentStepInfo.subtitle}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2 }}
+              className="text-xs sm:text-[13.5px] text-slate-500 mt-0.5"
+            >
+              {currentStepInfo.subtitle}
+            </motion.p>
+          </AnimatePresence>
         </div>
 
         {/* Interactive Pipeline Playback Controls */}
         <div className="flex flex-wrap items-center gap-2">
-          <button
+          <motion.button
             type="button"
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
             onClick={() => {
               if (!isPipelineRunning && orchestratorStep >= ORCHESTRATOR_STEPS.length - 1) {
                 setOrchestratorStep(0);
@@ -64,42 +79,50 @@ export default function OrchestratorPage() {
                 <span>Simulate flow</span>
               </>
             )}
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
             onClick={handleNextStep}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer"
           >
             <SkipForward className="w-3.5 h-3.5" />
             <span>Next step</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
             onClick={handleReplay}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer"
             title="Replay full multi-agent pipeline"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Replay</span>
-          </button>
+          </motion.button>
         </div>
       </div>
 
       {/* Interactive Node Graph Canvas */}
-      <div className="bg-white/70 rounded-2xl border border-slate-200/80 p-4 sm:p-6 shadow-xs">
+      <div
+        data-aos="zoom-in"
+        data-aos-delay="80"
+        className="bg-white/75 rounded-2xl border border-slate-200/80 p-4 sm:p-6 shadow-xs"
+      >
         <OrchestratorGraph activeStep={orchestratorStep} />
       </div>
 
-      {/* Bottom Multi-Color Gradient Progress Bar matching Screenshot 5 */}
-      <div className="space-y-2 pt-1">
-        <div className="w-full h-2 rounded-full bg-slate-200/90 overflow-hidden">
+      {/* Bottom Multi-Color Gradient Progress Bar with Sheen matching Screenshot 5 */}
+      <div data-aos="fade-up" data-aos-delay="180" className="space-y-2 pt-1">
+        <div className="w-full h-2.5 rounded-full bg-slate-200/90 overflow-hidden">
           <motion.div
             className="h-full rounded-full dc-progress-gradient"
             initial={false}
             animate={{ width: `${currentStepInfo.progress}%` }}
-            transition={{ duration: 0.45, ease: 'easeOut' }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           />
         </div>
         <div className="flex items-center justify-between text-[11px] text-slate-400">

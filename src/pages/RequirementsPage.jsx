@@ -12,7 +12,6 @@ const TABS = [
 
 export default function RequirementsPage() {
   const { project, projectSubmitted, showToast } = useProject();
-  // Default to 'non-functional' to match Screenshot 6 on first load
   const [activeTab, setActiveTab] = useState('non-functional');
   const [copied, setCopied] = useState(false);
 
@@ -30,7 +29,7 @@ export default function RequirementsPage() {
 
   return (
     <div className="space-y-5">
-      <div>
+      <div data-aos="fade-down" data-aos-duration="500">
         <h1 className="text-2xl sm:text-[26px] font-bold text-slate-900 tracking-tight">
           Requirements Agent
         </h1>
@@ -40,7 +39,11 @@ export default function RequirementsPage() {
       </div>
 
       {/* Sliding Pill Tabs matching Screenshot 6 */}
-      <div className="inline-flex flex-wrap items-center gap-1.5 rounded-xl bg-white border border-slate-200/85 p-1 shadow-xs">
+      <div
+        data-aos="fade-right"
+        data-aos-delay="60"
+        className="inline-flex flex-wrap items-center gap-1.5 rounded-xl bg-white border border-slate-200/85 p-1 shadow-xs"
+      >
         {TABS.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
@@ -55,7 +58,7 @@ export default function RequirementsPage() {
               {isActive && (
                 <motion.span
                   layoutId="reqTabPill"
-                  transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                   className="absolute inset-0 rounded-lg bg-[#1e293b]"
                 />
               )}
@@ -68,10 +71,10 @@ export default function RequirementsPage() {
       {/* 2-Column Content matching Screenshot 6 */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Left Card: Project analysis */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/85 p-5 sm:p-6 shadow-xs flex flex-col justify-between"
+        <div
+          data-aos="fade-right"
+          data-aos-delay="120"
+          className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/85 p-5 sm:p-6 shadow-xs dc-card-hover flex flex-col justify-between"
         >
           <div>
             <div className="flex items-center justify-between gap-2 mb-5">
@@ -82,11 +85,17 @@ export default function RequirementsPage() {
             </div>
 
             <dl className="space-y-3.5 text-xs sm:text-[13px]">
-              {REQUIREMENTS_DATA.analysis.map((row) => (
-                <div key={row.label} className="grid grid-cols-12 gap-2 items-baseline">
+              {REQUIREMENTS_DATA.analysis.map((row, idx) => (
+                <motion.div
+                  key={row.label}
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.08 + idx * 0.06 }}
+                  className="grid grid-cols-12 gap-2 items-baseline"
+                >
                   <dt className="col-span-4 text-slate-400 font-medium">{row.label}</dt>
                   <dd className="col-span-8 font-semibold text-slate-800">{row.value}</dd>
-                </div>
+                </motion.div>
               ))}
             </dl>
           </div>
@@ -100,18 +109,22 @@ export default function RequirementsPage() {
               <div className="truncate text-slate-600 font-medium">{project.name}</div>
             </div>
           )}
-        </motion.div>
+        </div>
 
         {/* Right Card: Tabbed Requirements / SRS Output */}
-        <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/85 p-5 sm:p-6 shadow-xs min-h-[380px]">
+        <div
+          data-aos="fade-left"
+          data-aos-delay="160"
+          className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/85 p-5 sm:p-6 shadow-xs min-h-[380px]"
+        >
           <AnimatePresence mode="wait">
             {activeTab === 'non-functional' && (
               <motion.div
                 key="nfr"
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2 }}
+                transition={{ duration: 0.22 }}
               >
                 <h2 className="text-[14px] font-bold text-slate-900 mb-4">
                   Non-functional requirements
@@ -120,10 +133,11 @@ export default function RequirementsPage() {
                   {REQUIREMENTS_DATA.nonFunctional.map((item, idx) => (
                     <motion.div
                       key={item.id}
-                      initial={{ opacity: 0, x: -6 }}
+                      initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: idx * 0.04 }}
-                      className="py-3.5 flex items-baseline gap-4 text-xs sm:text-[13.5px] hover:bg-slate-50/80 px-2 -mx-2 rounded-lg transition-colors"
+                      transition={{ delay: idx * 0.06, duration: 0.28 }}
+                      whileHover={{ x: 4 }}
+                      className="py-3.5 flex items-baseline gap-4 text-xs sm:text-[13.5px] hover:bg-indigo-50/40 px-2.5 -mx-2.5 rounded-xl transition-colors"
                     >
                       <span className="font-bold text-slate-700 w-16 shrink-0 font-mono text-xs">
                         {item.id}
@@ -138,10 +152,10 @@ export default function RequirementsPage() {
             {activeTab === 'functional' && (
               <motion.div
                 key="fr"
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2 }}
+                transition={{ duration: 0.22 }}
               >
                 <h2 className="text-[14px] font-bold text-slate-900 mb-4">
                   Functional requirements
@@ -150,10 +164,11 @@ export default function RequirementsPage() {
                   {REQUIREMENTS_DATA.functional.map((item, idx) => (
                     <motion.div
                       key={item.id}
-                      initial={{ opacity: 0, x: -6 }}
+                      initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: idx * 0.04 }}
-                      className="py-3.5 flex items-baseline gap-4 text-xs sm:text-[13.5px] hover:bg-slate-50/80 px-2 -mx-2 rounded-lg transition-colors"
+                      transition={{ delay: idx * 0.055, duration: 0.28 }}
+                      whileHover={{ x: 4 }}
+                      className="py-3.5 flex items-baseline gap-4 text-xs sm:text-[13.5px] hover:bg-indigo-50/40 px-2.5 -mx-2.5 rounded-xl transition-colors"
                     >
                       <span className="font-bold text-indigo-700 w-16 shrink-0 font-mono text-xs">
                         {item.id}
@@ -168,10 +183,10 @@ export default function RequirementsPage() {
             {activeTab === 'srs' && (
               <motion.div
                 key="srs"
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2 }}
+                transition={{ duration: 0.22 }}
                 className="space-y-4"
               >
                 <div className="flex items-center justify-between gap-3">
@@ -183,8 +198,9 @@ export default function RequirementsPage() {
                       Structured IEEE-830 draft generated from project analysis
                     </p>
                   </div>
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={{ scale: 0.96 }}
                     onClick={handleCopySrs}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 transition-colors cursor-pointer shrink-0"
                   >
@@ -199,14 +215,17 @@ export default function RequirementsPage() {
                         <span>Copy preview</span>
                       </>
                     )}
-                  </button>
+                  </motion.button>
                 </div>
 
                 <div className="space-y-3.5 pt-1">
-                  {REQUIREMENTS_DATA.srsSections.map((sec) => (
-                    <div
+                  {REQUIREMENTS_DATA.srsSections.map((sec, idx) => (
+                    <motion.div
                       key={sec.heading}
-                      className="rounded-xl bg-slate-50/80 border border-slate-200/70 p-4"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: idx * 0.06 }}
+                      className="rounded-xl bg-slate-50/80 border border-slate-200/70 p-4 hover:border-indigo-200 transition-colors"
                     >
                       <h3 className="text-xs sm:text-[13px] font-bold text-slate-900">
                         {sec.heading}
@@ -214,7 +233,7 @@ export default function RequirementsPage() {
                       <p className="mt-1 text-xs sm:text-[13px] text-slate-600 leading-relaxed">
                         {sec.body}
                       </p>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
               </motion.div>

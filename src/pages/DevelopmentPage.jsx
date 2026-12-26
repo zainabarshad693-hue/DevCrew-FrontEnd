@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ChevronRight, FileCode2, Folder, FolderOpen, Copy, Check } from 'lucide-react';
 import { CODE_FILES, EXPLORER_TREE } from '../data/dummyData';
 import { useProject } from '../context/ProjectContext';
@@ -30,20 +30,28 @@ function TreeNode({ node, depth = 0, selectedPath, onSelect, qaResolved }) {
           <span className="truncate font-medium">{node.name}</span>
         </button>
 
-        {open && node.children && (
-          <div>
-            {node.children.map((child) => (
-              <TreeNode
-                key={child.path || child.name}
-                node={child}
-                depth={depth + 1}
-                selectedPath={selectedPath}
-                onSelect={onSelect}
-                qaResolved={qaResolved}
-              />
-            ))}
-          </div>
-        )}
+        <AnimatePresence initial={false}>
+          {open && node.children && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="overflow-hidden"
+            >
+              {node.children.map((child) => (
+                <TreeNode
+                  key={child.path || child.name}
+                  node={child}
+                  depth={depth + 1}
+                  selectedPath={selectedPath}
+                  onSelect={onSelect}
+                  qaResolved={qaResolved}
+                />
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     );
   }
@@ -52,13 +60,14 @@ function TreeNode({ node, depth = 0, selectedPath, onSelect, qaResolved }) {
   const isPatchedLoan = qaResolved && node.path === 'app/routes/loans.py';
 
   return (
-    <button
+    <motion.button
       type="button"
+      whileHover={{ x: isSelected ? 0 : 2 }}
       onClick={() => onSelect(node.path)}
       style={{ paddingLeft: `${depth * 14 + 24}px` }}
       className={`w-full flex items-center justify-between gap-2 py-1.5 pr-3 text-left text-xs rounded-md transition-colors cursor-pointer ${
         isSelected
-          ? 'bg-indigo-500/25 text-white font-semibold'
+          ? 'bg-indigo-500/25 text-white font-semibold border-l-2 border-cyan-400'
           : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.04]'
       }`}
     >
@@ -75,13 +84,12 @@ function TreeNode({ node, depth = 0, selectedPath, onSelect, qaResolved }) {
           Fixed
         </span>
       )}
-    </button>
+    </motion.button>
   );
 }
 
 export default function DevelopmentPage() {
   const { qaResolved, showToast } = useProject();
-  // Default to app/routes/books.py matching Screenshot 8 verbatim
   const [selectedPath, setSelectedPath] = useState('app/routes/books.py');
   const [copied, setCopied] = useState(false);
 
@@ -101,7 +109,11 @@ export default function DevelopmentPage() {
   return (
     <div className="space-y-5">
       {/* Header matching Screenshot 8 */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div
+        data-aos="fade-down"
+        data-aos-duration="500"
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      >
         <div>
           <h1 className="text-2xl sm:text-[26px] font-bold text-slate-900 tracking-tight">
             Development Agent
@@ -116,10 +128,9 @@ export default function DevelopmentPage() {
       </div>
 
       {/* VS Code-style 3-Pane Dark Preview matching Screenshot 8 */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
+      <div
+        data-aos="zoom-in-up"
+        data-aos-delay="80"
         className="rounded-2xl bg-[#0e1526] border border-slate-800 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[470px]"
       >
         {/* Left Pane: Explorer */}
@@ -140,7 +151,7 @@ export default function DevelopmentPage() {
           </div>
         </div>
 
-        {/* Center Pane: Code Viewer */}
+        {/* Center Pane: Code Viewer with Smooth File Switch Animation */}
         <div className="lg:col-span-6 flex flex-col min-w-0 bg-[#0f172a]">
           <div className="px-4 py-2.5 border-b border-white/8 bg-[#0c1324] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
@@ -148,7 +159,7 @@ export default function DevelopmentPage() {
                 {fileObj.name}
               </span>
               {showingPatchedLoan && (
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 animate-pulse">
                   QA-01 Patched
                 </span>
               )}
@@ -157,23 +168,34 @@ export default function DevelopmentPage() {
               <span className="text-[10.5px] font-medium px-2.5 py-0.5 rounded-full bg-white/[0.06] text-slate-300 border border-white/10">
                 Read-only preview
               </span>
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.9 }}
                 onClick={handleCopy}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
                 title="Copy template code"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-              </button>
+              </motion.button>
             </div>
           </div>
 
           <div className="flex-1 overflow-auto dark-scroll">
-            <CodeHighlighter
-              code={activeCode}
-              language={fileObj.language}
-              highlightLines={showingPatchedLoan ? [12, 13] : []}
-            />
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${selectedPath}-${showingPatchedLoan}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18 }}
+              >
+                <CodeHighlighter
+                  code={activeCode}
+                  language={fileObj.language}
+                  highlightLines={showingPatchedLoan ? [12, 13] : []}
+                />
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
 
@@ -183,22 +205,33 @@ export default function DevelopmentPage() {
             Agent notes
           </div>
           <div className="p-3.5 space-y-2.5">
-            {fileObj.notes.map((note) => (
-              <div
-                key={note}
-                className="rounded-xl bg-white/[0.04] border border-white/8 px-3.5 py-3 text-xs text-slate-300 leading-relaxed"
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={selectedPath}
+                initial={{ opacity: 0, x: 6 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -4 }}
+                transition={{ duration: 0.2 }}
+                className="space-y-2.5"
               >
-                {note}
-              </div>
-            ))}
-            {showingPatchedLoan && (
-              <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-3 text-xs text-emerald-200 leading-relaxed">
-                QA feedback applied: added copy availability guard before loan creation (FR-03).
-              </div>
-            )}
+                {fileObj.notes.map((note) => (
+                  <div
+                    key={note}
+                    className="rounded-xl bg-white/[0.04] border border-white/8 px-3.5 py-3 text-xs text-slate-300 leading-relaxed hover:border-cyan-500/30 transition-colors"
+                  >
+                    {note}
+                  </div>
+                ))}
+                {showingPatchedLoan && (
+                  <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-3 text-xs text-emerald-200 leading-relaxed">
+                    QA feedback applied: added copy availability guard before loan creation (FR-03).
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import AOS from 'aos';
+import 'aos/dist/aos.css';
 import { MotionConfig, AnimatePresence, motion } from 'framer-motion';
 import { ProjectProvider, useProject } from './context/ProjectContext';
 import AppShell from './components/layout/AppShell';
@@ -20,14 +22,33 @@ import TechStackPage from './pages/TechStackPage';
 function DevCrewRouter() {
   const { currentView } = useProject();
 
+  // Initialize AOS once and refresh whenever navigating between screens
+  useEffect(() => {
+    AOS.init({
+      duration: 620,
+      easing: 'ease-out-cubic',
+      once: false,
+      mirror: false,
+      offset: 20,
+    });
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    const t = setTimeout(() => {
+      AOS.refreshHard();
+    }, 60);
+    return () => clearTimeout(t);
+  }, [currentView]);
+
   if (currentView === 'landing') {
     return (
       <motion.div
         key="landing"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.3 }}
+        exit={{ opacity: 0, scale: 0.99 }}
+        transition={{ duration: 0.32 }}
       >
         <LandingPage />
       </motion.div>
@@ -40,7 +61,7 @@ function DevCrewRouter() {
         key="signin"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        exit={{ opacity: 0, y: -8 }}
         transition={{ duration: 0.28 }}
       >
         <SignInPage />

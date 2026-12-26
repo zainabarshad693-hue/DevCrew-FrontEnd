@@ -18,7 +18,11 @@ export default function QualityAssurancePage() {
   return (
     <div className="space-y-5">
       {/* Header matching Screenshot 9 */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div
+        data-aos="fade-down"
+        data-aos-duration="500"
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      >
         <div>
           <h1 className="text-2xl sm:text-[26px] font-bold text-slate-900 tracking-tight">
             Quality Assurance Agent
@@ -30,17 +34,21 @@ export default function QualityAssurancePage() {
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
           {qaResolved && (
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
               onClick={resetQaToSample}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset sample</span>
-            </button>
+            </motion.button>
           )}
-          <button
+          <motion.button
             type="button"
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
             onClick={startQaReview}
             disabled={qaRunning}
             className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-white dc-gradient-btn cursor-pointer disabled:opacity-80 shrink-0"
@@ -56,7 +64,7 @@ export default function QualityAssurancePage() {
                 <span>Start review</span>
               </>
             )}
-          </button>
+          </motion.button>
         </div>
       </div>
 
@@ -66,19 +74,26 @@ export default function QualityAssurancePage() {
           const isCurrent = qaStage === idx;
           const isPassed = qaStage > idx || (qaResolved && idx === 3);
           return (
-            <div
-              key={stageLabel}
-              className={`rounded-xl border px-4 py-3 text-center text-xs sm:text-[13px] font-semibold transition-all ${
-                isCurrent && qaResolved
-                  ? 'bg-emerald-50 border-emerald-400 text-emerald-700 shadow-xs'
-                  : isCurrent
-                  ? 'bg-cyan-50/80 border-cyan-400 text-cyan-800 shadow-[0_0_0_3px_rgba(6,182,212,0.12)]'
-                  : isPassed
-                  ? 'bg-white border-emerald-200 text-slate-700'
-                  : 'bg-white border-slate-200/85 text-slate-500'
-              }`}
-            >
-              {stageLabel}
+            <div key={stageLabel} data-aos="fade-up" data-aos-delay={idx * 65}>
+              <motion.div
+                animate={
+                  isCurrent && qaRunning
+                    ? { scale: [1, 1.025, 1] }
+                    : { scale: 1 }
+                }
+                transition={{ duration: 1, repeat: isCurrent && qaRunning ? Infinity : 0 }}
+                className={`rounded-xl border px-4 py-3 text-center text-xs sm:text-[13px] font-semibold transition-all ${
+                  isCurrent && qaResolved
+                    ? 'bg-emerald-50 border-emerald-400 text-emerald-700 shadow-xs'
+                    : isCurrent
+                    ? 'bg-cyan-50/85 border-cyan-400 text-cyan-800 shadow-[0_0_0_3px_rgba(6,182,212,0.14)]'
+                    : isPassed
+                    ? 'bg-white border-emerald-200 text-slate-700'
+                    : 'bg-white border-slate-200/85 text-slate-500'
+                }`}
+              >
+                {stageLabel}
+              </motion.div>
             </div>
           );
         })}
@@ -87,7 +102,11 @@ export default function QualityAssurancePage() {
       {/* Middle Row: Test Cases Table & Quality Review Status */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Test cases table */}
-        <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/85 p-5 shadow-xs">
+        <div
+          data-aos="fade-right"
+          data-aos-delay="120"
+          className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/85 p-5 shadow-xs dc-card-hover"
+        >
           <div className="flex items-center justify-between gap-2 mb-4">
             <h2 className="text-[14px] font-bold text-slate-900">Test cases</h2>
             <span
@@ -113,13 +132,13 @@ export default function QualityAssurancePage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs sm:text-[13px]">
-                {QA_DATA.testCases.map((tc) => {
+                {QA_DATA.testCases.map((tc, idx) => {
                   const highlightIssue = !qaResolved && tc.id === 'TC-03' && qaStage >= 1;
                   return (
                     <tr
                       key={tc.id}
                       className={`transition-colors ${
-                        highlightIssue ? 'bg-amber-50/50' : 'hover:bg-slate-50/70'
+                        highlightIssue ? 'bg-amber-50/55' : 'hover:bg-slate-50/70'
                       }`}
                     >
                       <td className="py-3 pr-3 font-mono text-xs font-semibold text-slate-700">
@@ -129,7 +148,13 @@ export default function QualityAssurancePage() {
                         <span className="inline-flex items-center gap-2">
                           <span>{tc.name}</span>
                           {qaResolved && (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                            <motion.span
+                              initial={{ scale: 0, rotate: -45 }}
+                              animate={{ scale: 1, rotate: 0 }}
+                              transition={{ type: 'spring', stiffness: 400, delay: idx * 0.08 }}
+                            >
+                              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                            </motion.span>
                           )}
                         </span>
                       </td>
@@ -143,16 +168,24 @@ export default function QualityAssurancePage() {
         </div>
 
         {/* Quality review status */}
-        <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/85 p-5 shadow-xs flex flex-col justify-between">
+        <div
+          data-aos="fade-left"
+          data-aos-delay="160"
+          className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/85 p-5 shadow-xs dc-card-hover flex flex-col justify-between"
+        >
           <div>
             <h2 className="text-[14px] font-bold text-slate-900">Quality review status</h2>
 
             <div className="mt-3">
               {qaResolved ? (
-                <p className="text-base font-bold text-emerald-600 flex items-center gap-1.5">
+                <motion.p
+                  initial={{ opacity: 0, scale: 0.92 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="text-base font-bold text-emerald-600 flex items-center gap-1.5"
+                >
                   <CheckCircle2 className="w-4 h-4" />
                   <span>All checks passed</span>
-                </p>
+                </motion.p>
               ) : qaStage === 2 ? (
                 <p className="text-base font-bold text-cyan-600 flex items-center gap-1.5">
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -170,8 +203,10 @@ export default function QualityAssurancePage() {
                   const active = qaStage >= 2 && qaAttempt === num;
                   const done = qaResolved && num === 1;
                   return (
-                    <span
+                    <motion.span
                       key={num}
+                      animate={active && qaRunning ? { scale: [1, 1.15, 1] } : { scale: 1 }}
+                      transition={{ duration: 0.9, repeat: active && qaRunning ? Infinity : 0 }}
                       className={`w-7 h-7 rounded-full border text-xs font-bold flex items-center justify-center transition-all ${
                         done
                           ? 'bg-emerald-500 border-emerald-500 text-white'
@@ -183,7 +218,7 @@ export default function QualityAssurancePage() {
                       }`}
                     >
                       {num}
-                    </span>
+                    </motion.span>
                   );
                 })}
               </div>
@@ -199,7 +234,11 @@ export default function QualityAssurancePage() {
       {/* Bottom Row: Code review & Identified issue matching Screenshot 9 */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Code review */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/85 p-5 shadow-xs">
+        <div
+          data-aos="fade-up"
+          data-aos-delay="180"
+          className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/85 p-5 shadow-xs dc-card-hover"
+        >
           <div className="flex items-center justify-between gap-2 mb-3.5">
             <h2 className="text-[14px] font-bold text-slate-900">Code review</h2>
             <span className="text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-600">
@@ -209,23 +248,28 @@ export default function QualityAssurancePage() {
 
           <div className="space-y-2.5">
             {QA_DATA.codeReview.map((item) => (
-              <div
+              <motion.div
                 key={item.text}
-                className="rounded-xl bg-slate-50/85 border border-slate-100 px-3.5 py-2.5 text-xs sm:text-[13px] text-slate-700 flex items-center justify-between gap-2"
+                whileHover={{ x: 3 }}
+                className="rounded-xl bg-slate-50/85 border border-slate-100 px-3.5 py-2.5 text-xs sm:text-[13px] text-slate-700 flex items-center justify-between gap-2 transition-colors"
               >
                 <span>{qaResolved ? item.resolvedText : item.text}</span>
-                {(item.ok || qaResolved) ? (
+                {item.ok || qaResolved ? (
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 ) : (
-                  <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                  <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0 animate-pulse" />
                 )}
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
 
         {/* Identified issue */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/85 p-5 shadow-xs flex flex-col justify-between">
+        <div
+          data-aos="fade-up"
+          data-aos-delay="240"
+          className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/85 p-5 shadow-xs dc-card-hover flex flex-col justify-between"
+        >
           <div>
             <h2 className="text-[14px] font-bold text-slate-900 mb-3.5">
               {qaResolved ? 'Correction summary' : 'Identified issue'}
@@ -237,7 +281,7 @@ export default function QualityAssurancePage() {
               animate={{ opacity: 1, y: 0 }}
               className={`rounded-xl border-l-4 px-4 py-3.5 text-xs sm:text-[13.5px] leading-relaxed ${
                 qaResolved
-                  ? 'bg-emerald-50/70 border-emerald-500 text-emerald-900'
+                  ? 'bg-emerald-50/75 border-emerald-500 text-emerald-900'
                   : 'bg-rose-50/60 border-rose-500 text-slate-800'
               }`}
             >
@@ -247,14 +291,15 @@ export default function QualityAssurancePage() {
 
           {qaResolved && (
             <div className="mt-4 flex justify-end">
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ x: 3 }}
                 onClick={() => navigateTo('development')}
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
               >
                 <span>Inspect patched loans.py in Development Agent</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              </motion.button>
             </div>
           )}
         </div>
