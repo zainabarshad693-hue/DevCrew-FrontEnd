@@ -68,7 +68,7 @@ export default function DocumentPreviewModal() {
                 type="button"
                 onClick={() => {
                   setPreviewDoc(null);
-                  showToast('Prototype preview: file export is a proposed feature.');
+                  showToast('Prototype preview: file export is a proposed feature.', 'info');
                 }}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-white dc-gradient-btn cursor-pointer"
               >

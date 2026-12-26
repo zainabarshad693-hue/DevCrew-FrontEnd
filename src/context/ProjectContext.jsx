@@ -1,14 +1,14 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { toast } from 'react-toastify';
 import { LANGUAGE_PRESETS, ORCHESTRATOR_STEPS } from '../data/dummyData';
 
 const ProjectContext = createContext(null);
 
 export function ProjectProvider({ children }) {
-  // Navigation view: 'landing' | 'signin' | 'dashboard' | 'new-project' | 'orchestrator' | 'requirements' | 'architect' | 'development' | 'qa' | 'deliverables' | 'tech-stack'
   const [currentView, setCurrentView] = useState('landing');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Project state — begins in the exact clean initial state shown in Screenshot 3
+  // Project state — begins in the clean initial state shown in Screenshot 3
   const [projectSubmitted, setProjectSubmitted] = useState(false);
   const [project, setProject] = useState({
     name: LANGUAGE_PRESETS.English.projectName,
@@ -17,12 +17,11 @@ export function ProjectProvider({ children }) {
     language: 'English',
   });
 
-  // Orchestrator pipeline state — defaults to Step 3 (Development Agent active) to match Screenshot 5
+  // Orchestrator pipeline state — defaults to Step 3 (Development Agent active)
   const [orchestratorStep, setOrchestratorStep] = useState(3);
   const [isPipelineRunning, setIsPipelineRunning] = useState(false);
 
-  // QA review simulation state — defaults to Stage 1 ('Issue found') matching Screenshot 9
-  // qaStage: 0=Review output, 1=Issue found, 2=Correction, 3=Re-check (passed)
+  // QA review simulation state — defaults to Stage 1 ('Issue found')
   const [qaStage, setQaStage] = useState(1);
   const [qaAttempt, setQaAttempt] = useState(1);
   const [qaRunning, setQaRunning] = useState(false);
@@ -35,19 +34,12 @@ export function ProjectProvider({ children }) {
     'Ready for a new project',
   ]);
 
-  // Floating toast notification (matching Screenshot 10 bottom-right toast)
-  const [toast, setToast] = useState(null);
-  const toastTimerRef = useRef(null);
-
   // Document preview modal
   const [previewDoc, setPreviewDoc] = useState(null);
 
-  const showToast = useCallback((message) => {
-    setToast(message);
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => {
-      setToast(null);
-    }, 3400);
+  const showToast = useCallback((message, type = 'info') => {
+    const toastFn = toast[type] || toast.info;
+    toastFn(message, { toastId: `${type}-${message}` });
   }, []);
 
   const navigateTo = useCallback((view) => {
@@ -62,10 +54,12 @@ export function ProjectProvider({ children }) {
       setOrchestratorStep((prev) => {
         if (prev >= ORCHESTRATOR_STEPS.length - 1) {
           setIsPipelineRunning(false);
-          setActivities((old) => [
-            'Final deliverables packaged for review',
-            ...old.filter((a) => a !== 'Final deliverables packaged for review'),
-          ].slice(0, 5));
+          setActivities((old) =>
+            [
+              'Final deliverables packaged for review',
+              ...old.filter((a) => a !== 'Final deliverables packaged for review'),
+            ].slice(0, 5)
+          );
           return prev;
         }
         const next = prev + 1;
@@ -77,10 +71,12 @@ export function ProjectProvider({ children }) {
           5: 'Final deliverables packaged for review',
         };
         if (stepLabels[next]) {
-          setActivities((old) => [
-            stepLabels[next],
-            ...old.filter((a) => a !== stepLabels[next]),
-          ].slice(0, 5));
+          setActivities((old) =>
+            [
+              stepLabels[next],
+              ...old.filter((a) => a !== stepLabels[next]),
+            ].slice(0, 5)
+          );
         }
         return next;
       });
@@ -89,21 +85,25 @@ export function ProjectProvider({ children }) {
   }, [isPipelineRunning]);
 
   // Submit a new project from Screen 4
-  const submitProject = useCallback((formData) => {
-    setProject(formData);
-    setProjectSubmitted(true);
-    setOrchestratorStep(0);
-    setIsPipelineRunning(true);
-    setQaStage(1);
-    setQaResolved(false);
-    setQaAttempt(1);
-    setActivities([
-      `Submitted "${formData.name}" (${formData.language})`,
-      'Main Orchestrator started SDLC workflow',
-      'Five agents assigned to project pipeline',
-    ]);
-    setCurrentView('orchestrator');
-  }, []);
+  const submitProject = useCallback(
+    (formData) => {
+      setProject(formData);
+      setProjectSubmitted(true);
+      setOrchestratorStep(0);
+      setIsPipelineRunning(true);
+      setQaStage(1);
+      setQaResolved(false);
+      setQaAttempt(1);
+      setActivities([
+        `Submitted "${formData.name}" (${formData.language})`,
+        'Main Orchestrator started SDLC workflow',
+        'Five agents assigned to project pipeline',
+      ]);
+      setCurrentView('orchestrator');
+      showToast(`"${formData.name}" submitted — Orchestrator started.`, 'success');
+    },
+    [showToast]
+  );
 
   // Start interactive QA Review -> Issue Found -> Correction -> Re-check loop
   const startQaReview = useCallback(() => {
@@ -126,11 +126,13 @@ export function ProjectProvider({ children }) {
       setQaStage(3); // Re-check passed
       setQaResolved(true);
       setQaRunning(false);
-      setActivities((old) => [
-        'QA-01 fixed in loans.py — all 4 tests passed',
-        ...old.filter((a) => a !== 'QA-01 fixed in loans.py — all 4 tests passed'),
-      ].slice(0, 5));
-      showToast('QA re-check passed: QA-01 availability check added to loans.py.');
+      setActivities((old) =>
+        [
+          'QA-01 fixed in loans.py — all 4 tests passed',
+          ...old.filter((a) => a !== 'QA-01 fixed in loans.py — all 4 tests passed'),
+        ].slice(0, 5)
+      );
+      showToast('QA re-check passed: QA-01 availability check added to loans.py.', 'success');
     }, 3650);
   }, [qaRunning, showToast]);
 
@@ -155,7 +157,7 @@ export function ProjectProvider({ children }) {
       'Five agents listed for this prototype',
       'Ready for a new project',
     ]);
-    showToast('Prototype state reset to initial demo view.');
+    showToast('Prototype state reset to initial demo view.', 'info');
   }, [showToast]);
 
   const value = {
@@ -179,7 +181,6 @@ export function ProjectProvider({ children }) {
     startQaReview,
     resetQaToSample,
     activities,
-    toast,
     showToast,
     previewDoc,
     setPreviewDoc,

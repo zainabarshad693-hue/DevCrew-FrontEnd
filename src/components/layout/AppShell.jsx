@@ -13,6 +13,7 @@ export default function AppShell({ children }) {
     setMobileMenuOpen,
     projectSubmitted,
     resetDemo,
+    showToast,
   } = useProject();
 
   const activeNav = NAV_ITEMS.find((item) => item.id === currentView) || NAV_ITEMS[0];
@@ -103,7 +104,10 @@ export default function AppShell({ children }) {
         </button>
         <button
           type="button"
-          onClick={() => navigateTo('signin')}
+          onClick={() => {
+            showToast('Signed out of Dev Crew.', 'info');
+            navigateTo('signin');
+          }}
           className="w-full flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs text-slate-400 hover:text-rose-300 hover:bg-white/[0.05] transition-colors cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />

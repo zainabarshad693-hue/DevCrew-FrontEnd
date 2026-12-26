@@ -102,7 +102,7 @@ export default function DevelopmentPage() {
       navigator.clipboard.writeText(activeCode).catch(() => {});
     }
     setCopied(true);
-    showToast(`Copied ${fileObj.name} preview to clipboard.`);
+    showToast(`Copied ${fileObj.name} preview to clipboard.`, 'success');
     setTimeout(() => setCopied(false), 1800);
   };
 

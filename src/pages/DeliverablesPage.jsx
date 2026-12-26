@@ -9,7 +9,7 @@ export default function DeliverablesPage() {
 
   const handleDownloadClick = (e) => {
     e.stopPropagation();
-    showToast('Prototype preview: file export is a proposed feature.');
+    showToast('Prototype preview: file export is a proposed feature.', 'info');
   };
 
   return (

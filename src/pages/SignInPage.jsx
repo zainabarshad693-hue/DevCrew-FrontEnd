@@ -5,7 +5,7 @@ import { useProject } from '../context/ProjectContext';
 import PrototypeFooter from '../components/layout/PrototypeFooter';
 
 export default function SignInPage() {
-  const { navigateTo } = useProject();
+  const { navigateTo, showToast } = useProject();
   const [email, setEmail] = useState('student@example.com');
   const [password, setPassword] = useState('••••••••••');
   const [showPassword, setShowPassword] = useState(false);
@@ -14,9 +14,14 @@ export default function SignInPage() {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (submitting) return;
+    if (!email.trim() || !password.trim()) {
+      showToast('Please enter both email and password.', 'error');
+      return;
+    }
     setSubmitting(true);
     setTimeout(() => {
       setSubmitting(false);
+      showToast('Signed in to Dev Crew workspace.', 'success');
       navigateTo('dashboard');
     }, 520);
   };
@@ -61,7 +66,7 @@ export default function SignInPage() {
             <p className="text-xs text-slate-500 mt-1">Proposed login screen</p>
           </motion.div>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}

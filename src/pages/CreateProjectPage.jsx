@@ -5,7 +5,7 @@ import { LANGUAGE_PRESETS, PROJECT_TYPES } from '../data/dummyData';
 import { useProject } from '../context/ProjectContext';
 
 export default function CreateProjectPage() {
-  const { project, submitProject } = useProject();
+  const { project, submitProject, showToast } = useProject();
 
   const [name, setName] = useState(project.name || LANGUAGE_PRESETS.English.projectName);
   const [description, setDescription] = useState(
@@ -62,9 +62,13 @@ export default function CreateProjectPage() {
     e.preventDefault();
     if (typingTimerRef.current) clearInterval(typingTimerRef.current);
     setIsTypingDemo(false);
+    if (!name.trim() || !description.trim()) {
+      showToast('Please enter a project name and description.', 'warn');
+      return;
+    }
     submitProject({
-      name: name.trim() || 'Smart Library Management System',
-      description: description.trim() || LANGUAGE_PRESETS.English.description,
+      name: name.trim(),
+      description: description.trim(),
       type,
       language,
     });

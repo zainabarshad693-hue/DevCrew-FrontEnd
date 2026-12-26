@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
+import { ToastContainer, Slide } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import { MotionConfig, AnimatePresence, motion } from 'framer-motion';
 import { ProjectProvider, useProject } from './context/ProjectContext';
 import AppShell from './components/layout/AppShell';
-import ToastNotification from './components/common/ToastNotification';
 import DocumentPreviewModal from './components/common/DocumentPreviewModal';
 
 import LandingPage from './pages/LandingPage';
@@ -114,7 +115,18 @@ export default function App() {
         <AnimatePresence mode="wait">
           <DevCrewRouter />
         </AnimatePresence>
-        <ToastNotification />
+        <ToastContainer
+          position="bottom-right"
+          autoClose={3000}
+          hideProgressBar={false}
+          newestOnTop
+          closeOnClick
+          pauseOnHover
+          draggable
+          transition={Slide}
+          theme="dark"
+          limit={3}
+        />
         <DocumentPreviewModal />
       </ProjectProvider>
     </MotionConfig>

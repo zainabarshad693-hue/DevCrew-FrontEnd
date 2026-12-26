@@ -23,7 +23,7 @@ export default function RequirementsPage() {
       navigator.clipboard.writeText(text).catch(() => {});
     }
     setCopied(true);
-    showToast('SRS preview copied to clipboard.');
+    showToast('SRS preview copied to clipboard.', 'success');
     setTimeout(() => setCopied(false), 1800);
   };
 
