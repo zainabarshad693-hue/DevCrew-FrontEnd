@@ -121,9 +121,7 @@ export default function DevelopmentPage() {
             Suggests a folder structure and code templates.
           </p>
         </div>
-        <span className="self-start sm:self-auto inline-flex items-center px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold shrink-0">
-          Preview only. Code is not executed.
-        </span>
+        
       </div>
 
       {/* VS Code-style 3-Pane Dark Preview matching Screenshot 8 */}
