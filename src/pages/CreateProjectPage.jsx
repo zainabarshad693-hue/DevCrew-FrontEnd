@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
-import { LANGUAGE_PRESETS, PROJECT_TYPES } from '../data/dummyData';
+import { LANGUAGE_PRESETS } from '../data/dummyData';
 import { useProject } from '../context/ProjectContext';
 
 export default function CreateProjectPage() {
@@ -11,12 +11,11 @@ export default function CreateProjectPage() {
   const [description, setDescription] = useState(
     project.description || LANGUAGE_PRESETS.English.description
   );
-  const [type, setType] = useState(project.type || 'Web Application');
   const [language, setLanguage] = useState(project.language || 'English');
   const [isTypingDemo, setIsTypingDemo] = useState(false);
   const typingTimerRef = useRef(null);
 
-  const isUrdu = language === 'Urdu (اردو)';
+  const isUrdu = /[\u0600-\u06FF]/.test(description);
 
   useEffect(() => {
     return () => {
@@ -24,7 +23,7 @@ export default function CreateProjectPage() {
     };
   }, []);
 
-  // Smooth typewriter animation when clicking sample presets
+  // Smooth typewriter animation when clicking the Roman Urdu sample
   const animateTypeText = (targetText) => {
     if (typingTimerRef.current) clearInterval(typingTimerRef.current);
     setIsTypingDemo(true);
@@ -40,14 +39,6 @@ export default function CreateProjectPage() {
         setDescription(targetText.slice(0, idx));
       }
     }, 18);
-  };
-
-  const handleLanguageChange = (langKey) => {
-    setLanguage(langKey);
-    const preset = LANGUAGE_PRESETS[langKey];
-    if (preset) {
-      animateTypeText(preset.description);
-    }
   };
 
   const applyRomanUrduExample = () => {
@@ -69,8 +60,8 @@ export default function CreateProjectPage() {
     submitProject({
       name: name.trim(),
       description: description.trim(),
-      type,
-      language,
+      type: project.type || 'Web Application',
+      language: isUrdu ? 'Urdu (اردو)' : language,
     });
   };
 
@@ -86,7 +77,7 @@ export default function CreateProjectPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Main Project Submission Form Card matching Screenshot 4 */}
+        {/* Main Project Submission Form Card */}
         <form
           data-aos="fade-right"
           data-aos-delay="80"
@@ -111,7 +102,7 @@ export default function CreateProjectPage() {
             />
           </div>
 
-          {/* Project Description — crisp cyan border matching Screenshot 4 */}
+          {/* Project Description */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label
@@ -128,7 +119,7 @@ export default function CreateProjectPage() {
             </div>
             <textarea
               id="proj-desc"
-              rows={5}
+              rows={6}
               dir={isUrdu ? 'rtl' : 'ltr'}
               value={description}
               onChange={(e) => {
@@ -141,60 +132,6 @@ export default function CreateProjectPage() {
                 isUrdu ? 'font-urdu text-right text-base' : 'leading-relaxed'
               }`}
             />
-          </div>
-
-          {/* Project Type & Input Language Row */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
-            <div>
-              <label
-                htmlFor="proj-type"
-                className="block text-xs font-semibold text-slate-700 mb-1.5"
-              >
-                Project type
-              </label>
-              <select
-                id="proj-type"
-                value={type}
-                onChange={(e) => setType(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition-all focus:bg-white focus:border-cyan-400 focus:ring-3 focus:ring-cyan-400/20 cursor-pointer"
-              >
-                {PROJECT_TYPES.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <span className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Input language
-              </span>
-              <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100/90 p-1 border border-slate-200/80">
-                {Object.keys(LANGUAGE_PRESETS).map((langKey) => {
-                  const selected = language === langKey;
-                  return (
-                    <button
-                      key={langKey}
-                      type="button"
-                      onClick={() => handleLanguageChange(langKey)}
-                      className={`relative py-2 px-2 rounded-lg text-[11.5px] sm:text-xs font-semibold transition-colors cursor-pointer truncate ${
-                        selected ? 'text-slate-900' : 'text-slate-500 hover:text-slate-800'
-                      }`}
-                    >
-                      {selected && (
-                        <motion.span
-                          layoutId="langPill"
-                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                          className="absolute inset-0 rounded-lg bg-white shadow-xs border border-slate-200/80"
-                        />
-                      )}
-                      <span className="relative z-10">{langKey}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
           </div>
 
           {/* Submit CTA */}
@@ -210,7 +147,7 @@ export default function CreateProjectPage() {
           </div>
         </form>
 
-        {/* Right Helper Card matching Screenshot 4 */}
+        {/* Right Helper Card */}
         <aside className="lg:col-span-4 space-y-4">
           <div
             data-aos="fade-left"
