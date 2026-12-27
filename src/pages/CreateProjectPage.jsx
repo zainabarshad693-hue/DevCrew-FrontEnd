@@ -149,28 +149,6 @@ export default function CreateProjectPage() {
 
         {/* Right Helper Card */}
         <aside className="lg:col-span-4 space-y-4">
-          <div
-            data-aos="fade-left"
-            data-aos-delay="140"
-            className="bg-white rounded-2xl border border-slate-200/85 p-5 shadow-xs dc-card-hover"
-          >
-            <h2 className="text-[14px] font-bold text-slate-900">
-              Also accepted: Roman Urdu
-            </h2>
-            <p className="mt-2.5 text-xs sm:text-[13px] text-slate-600 leading-relaxed">
-              &ldquo;Mujhe library ke liye aik system chahiye jahan students books search aur issue
-              karwa sakein.&rdquo;
-            </p>
-            <motion.button
-              type="button"
-              whileHover={{ x: 2 }}
-              onClick={applyRomanUrduExample}
-              className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Fill this Roman Urdu example</span>
-            </motion.button>
-          </div>
 
           <div
             data-aos="fade-left"
