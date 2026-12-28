@@ -76,7 +76,6 @@ export default function DeliverablesPage() {
         <div data-aos="fade-up" data-aos-delay={460}>
           <div className="h-full bg-white rounded-2xl border border-slate-200/85 px-5 py-4 shadow-xs flex items-center justify-center text-center min-h-[82px]">
             <p className="text-xs sm:text-[13px] font-medium text-slate-500">
-              All outputs should be reviewed by the team before use.
             </p>
           </div>
         </div>
