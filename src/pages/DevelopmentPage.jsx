@@ -120,8 +120,9 @@ export default function DevelopmentPage() {
           <p className="text-xs sm:text-[13.5px] text-slate-500 mt-0.5">
             Suggests a folder structure and code templates.
           </p>
+          
         </div>
-        
+
       </div>
 
       {/* VS Code-style 3-Pane Dark Preview matching Screenshot 8 */}
